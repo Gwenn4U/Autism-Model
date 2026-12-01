@@ -283,10 +283,15 @@ def score_item(answer_key: str, scoring_rule: str) -> int:
 
 
 def clean_options(col, extra=("Other",)):
-    values = [v for v in opts.get(col, []) if v not in ("Unknown",)]
-    for e in extra:
-        if e not in values:
-            values.append(e)
+    seen = set()
+    values = []
+    for v in opts.get(col, []):
+        if v == "Unknown" or v.lower() in seen:
+            continue
+        seen.add(v.lower())
+        values.append(v)
+    if not any(v.lower().startswith("other") for v in values):
+        values.extend(extra)
     return values
 
 
