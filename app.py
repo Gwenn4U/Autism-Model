@@ -26,6 +26,11 @@ def on_lang_change():
         st.session_state.lang_choice = "English"
     elif sel == "မြန်မာ":
         st.session_state.lang_choice = "မြန်မာ"
+        
+def step_age(delta):
+    current = st.session_state.age
+    st.session_state.age = max(1, current + delta)
+
 
 def on_theme_change():
     is_dark = st.session_state.get("theme_toggle_switch", False)
@@ -197,7 +202,7 @@ TXT = {
         "result_sub_neg": "This is a statistical estimate, not a diagnosis.",
         "stat_aq10_total": "AQ-10 total",
         "stat_cutoff": "Clinical cutoff",
-        "stat_probability": "Model probability",
+        "stat_probability": "Model Estimate",
         "about_eyebrow": "About this estimate",
         "about_body": (
             "A {model_name} classifier was trained on "
@@ -517,6 +522,38 @@ st.markdown(
         font-family: 'Fraunces', serif; font-weight: 600; font-size: .75rem;
     }}
     .step-val {{ text-align: center; font-weight: 600; font-size: 1.1rem; line-height: 2rem; color: var(--brown); }}
+
+    //Upgrade//
+    .st-key-age-stepper [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; align-items: center !important; }}
+    .st-key-age-stepper [data-testid="stColumn"] {{ min-width: 0 !important; }}
+
+    .st-key-age-stepper [data-testid="stColumn"]:first-child,
+    .st-key-age-stepper [data-testid="stColumn"]:last-child {{
+        flex: 0 0 48px !important;
+        width: 48px !important;
+    }}
+
+    .st-key-age-stepper [data-testid="stColumn"]:nth-child(2) {{
+        flex: 1 1 0 !important;
+        width: auto !important;
+    }}
+
+    .st-key-age-stepper .stButton button {{ width: 48px !important; }}
+
+    .st-key-age-stepper [data-testid="stNumberInput"] button {{ display: none !important; }}
+
+    .st-key-age-stepper [data-testid="stNumberInput"] div {{ background: transparent !important; }}
+    .st-key-age-stepper [data-testid="stNumberInputContainer"] {{
+        border: 1.5px solid var(--border) !important;
+    }}
+
+    .st-key-age-stepper input {{
+        text-align: center !important; font-weight: 600; font-size: 1.1rem;
+        color: var(--brown) !important; -webkit-text-fill-color: var(--brown);
+        background: transparent !important;
+    }}
+
+    //upgrade//
 
     .stButton button[kind="primary"] {{
         font-family: 'Work Sans', 'Padauk', sans-serif; font-weight: 600; border-radius: 10px; width: 100%;
