@@ -523,7 +523,7 @@ st.markdown(
     }}
     .step-val {{ text-align: center; font-weight: 600; font-size: 1.1rem; line-height: 2rem; color: var(--brown); }}
 
-    //Upgrade//
+   
     .st-key-age-stepper [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; align-items: center !important; }}
     .st-key-age-stepper [data-testid="stColumn"] {{ min-width: 0 !important; }}
 
@@ -553,7 +553,7 @@ st.markdown(
         background: transparent !important;
     }}
 
-    //upgrade//
+    
 
     .stButton button[kind="primary"] {{
         font-family: 'Work Sans', 'Padauk', sans-serif; font-weight: 600; border-radius: 10px; width: 100%;
