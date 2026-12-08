@@ -29,8 +29,7 @@ def on_lang_change():
         
 def step_age(delta):
     current = st.session_state.age
-    st.session_state.age = max(1, current + delta)
-
+    st.session_state.age = min(120, max(1, current + delta))
 
 def on_theme_change():
     is_dark = st.session_state.get("theme_toggle_switch", False)
@@ -523,7 +522,6 @@ st.markdown(
     }}
     .step-val {{ text-align: center; font-weight: 600; font-size: 1.1rem; line-height: 2rem; color: var(--brown); }}
 
-   
     .st-key-age-stepper [data-testid="stHorizontalBlock"] {{ flex-wrap: nowrap !important; align-items: center !important; }}
     .st-key-age-stepper [data-testid="stColumn"] {{ min-width: 0 !important; }}
 
@@ -553,7 +551,7 @@ st.markdown(
         background: transparent !important;
     }}
 
-    
+        .st-key-age-stepper [data-testid="InputInstructions"] {{ display: none !important; }}
 
     .stButton button[kind="primary"] {{
         font-family: 'Work Sans', 'Padauk', sans-serif; font-weight: 600; border-radius: 10px; width: 100%;
@@ -738,22 +736,17 @@ with st.container(border=True):
     )
 
     # 1. Age
-    with st.container(border=True):
-        st.markdown(
-            f'<div class="h-fieldlabel"><span class="badge">{BADGE[LANG][1]}</span>{t["field_age"]}</div>',
-            unsafe_allow_html=True,
-        )
+    with st.container(key="age-stepper"):
         c_minus, c_val, c_plus = st.columns([1, 2, 1])
         with c_minus:
-            if st.button("−", key="age_dec", type="secondary"):
-                st.session_state.age = max(1, st.session_state.age - 1)
-                st.rerun()
+            st.button("−", key="age_dec", type="secondary", on_click=step_age, args=(-1,))
         with c_val:
-            st.markdown(f'<div class="step-val">{st.session_state.age}</div>', unsafe_allow_html=True)
+            st.number_input(
+                "Age", min_value=1, max_value=100, step=1,
+                label_visibility="collapsed", key="age",
+            )
         with c_plus:
-            if st.button("+", key="age_inc", type="secondary"):
-                st.session_state.age = min(100, st.session_state.age + 1)
-                st.rerun()
+            st.button("+", key="age_inc", type="secondary", on_click=step_age, args=(1,))
 
     # 2. Gender
     with st.container(border=True):
