@@ -761,6 +761,17 @@ with st.container(border=True):
         age_err_escaped = json.dumps(t["age_error"])
 
         age_component_html = f"""
+        <style>
+          #ageInput::-webkit-inner-spin-button,
+          #ageInput::-webkit-outer-spin-button {{
+            -webkit-appearance: none;
+            margin: 0;
+          }}
+          #ageInput {{
+            -moz-appearance: textfield;
+          }}
+        </style>
+
         <div style="font-family: 'Work Sans', 'Padauk', sans-serif; color: {txt_col};">
           <div style="display: flex; align-items: center; gap: 8px;">
             <button type="button" id="decBtn" style="width: 44px; height: 40px; border-radius: 8px; border: 1.5px solid {border_col}; background: {bg_col}; color: {txt_col}; font-size: 1.1rem; cursor: pointer;">−</button>
