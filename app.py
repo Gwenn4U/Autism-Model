@@ -747,10 +747,15 @@ with st.container(border=True):
             unsafe_allow_html=True,
         )
 
-        init_age = st.session_state.get("age", 25)
-        if init_age is None or isinstance(init_age, bool):
+        raw_age = st.session_state.get("age", 25)
+        if raw_age is None or isinstance(raw_age, bool):
             init_age = 25
-        init_age = int(init_age)
+        elif isinstance(raw_age, (int, float)):
+            init_age = int(raw_age)
+        elif isinstance(raw_age, str) and raw_age.strip().lstrip("-").isdigit():
+            init_age = int(raw_age.strip())
+        else:
+            init_age = 25
 
         bg_col = "#241F17" if THEME == "dark" else "#FFFFFF"
         txt_col = "#EDE3CF" if THEME == "dark" else "#3E2609"
