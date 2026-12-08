@@ -836,8 +836,11 @@ with st.container(border=True):
         """
 
         comp_val = components.html(age_component_html, height=102)
-        if comp_val is not None:
-            st.session_state.age = comp_val
+        if comp_val is not None and not isinstance(comp_val, bool):
+            try:
+                st.session_state.age = int(comp_val)
+            except (ValueError, TypeError):
+                pass
 
         age_value = st.session_state.get("age")
         age_is_valid = (
@@ -928,34 +931,33 @@ if submit:
         if st.session_state.get(k) is None
     ]
 
-    if missing_q or missing_bg:
+    if not age_is_valid:
+        st.session_state.pop("screening_result", None)
+        st.warning(t["age_error"])
+    elif missing_q or missing_bg:
+        st.session_state.pop("screening_result", None)
         err_msg = []
         if missing_q:
             err_msg.append(t["err_question_group"].format(nums=", ".join(map(str, missing_q))))
         if missing_bg:
             err_msg.append(t["err_bg_group"].format(names=", ".join(missing_bg)))
-        if not age_is_valid:
-            st.session_state.pop("screening_result", None)
-            st.warning(t["age_error"])
-        elif missing_q or missing_bg:
-            st.session_state.pop("screening_result", None)
         st.error(t["err_prefix"] + t["err_joiner"].join(err_msg) + t["err_suffix"])
     else:
         answers = [st.session_state[f"q{i}"] for i in range(1, 11)]
         a_scores = [score_item(ans, rule) for ans, (_, rule) in zip(answers, AQ10_QUESTIONS[LANG])]
         aq10_total = sum(a_scores)
 
-        row = {f"A{i+1}_Score": a_scores[i] for i in range(10)}
+        row = {f"A{i+1}_Score": int(a_scores[i]) for i in range(10)}
         row.update({
-            "age": st.session_state.age,
-            "aq10_total": aq10_total,
-            "gender": st.session_state.gender,
-            "ethnicity": "Unknown" if st.session_state.ethnicity == "Other" else st.session_state.ethnicity,
-            "jaundice": st.session_state.jaundice,
-            "austim": st.session_state.austim,
-            "contry_of_res": "Unknown" if st.session_state.contry_of_res == "Other" else st.session_state.contry_of_res,
-            "used_app_before": st.session_state.used_app_before,
-            "relation": "Unknown" if st.session_state.relation == "Other" else st.session_state.relation,
+            "age": int(st.session_state.age),
+            "aq10_total": int(aq10_total),
+            "gender": str(st.session_state.gender),
+            "ethnicity": "Unknown" if (st.session_state.get("ethnicity") in (None, "Other")) else str(st.session_state.ethnicity),
+            "jaundice": str(st.session_state.jaundice),
+            "austim": str(st.session_state.austim),
+            "contry_of_res": "Unknown" if (st.session_state.get("contry_of_res") in (None, "Other")) else str(st.session_state.contry_of_res),
+            "used_app_before": str(st.session_state.used_app_before),
+            "relation": "Unknown" if (st.session_state.get("relation") in (None, "Other")) else str(st.session_state.relation),
         })
         X = pd.DataFrame([row])
 
