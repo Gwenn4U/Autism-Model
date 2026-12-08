@@ -29,7 +29,7 @@ def on_lang_change():
         
 def step_age(delta):
     current = st.session_state.age
-    st.session_state.age = min(120, max(1, current + delta))
+    st.session_state.age = min(100, max(1, current + delta))
 
 def on_theme_change():
     is_dark = st.session_state.get("theme_toggle_switch", False)
@@ -550,8 +550,6 @@ st.markdown(
         color: var(--brown) !important; -webkit-text-fill-color: var(--brown);
         background: transparent !important;
     }}
-
-        .st-key-age-stepper [data-testid="InputInstructions"] {{ display: none !important; }}
 
     .stButton button[kind="primary"] {{
         font-family: 'Work Sans', 'Padauk', sans-serif; font-weight: 600; border-radius: 10px; width: 100%;
