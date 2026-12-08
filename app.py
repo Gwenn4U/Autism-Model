@@ -5,6 +5,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 import streamlit as st
+import streamlit.components.v1 as components
 
 APP_DIR = Path(__file__).parent
 LOGO_PATH = APP_DIR / "assets" / "logo.png"
@@ -28,8 +29,10 @@ def on_lang_change():
         st.session_state.lang_choice = "မြန်မာ"
         
 def step_age(delta):
-    current = st.session_state.age
-    st.session_state.age = min(100, max(1, current + delta))
+    current = st.session_state.get("age", 25)
+    if current is None or isinstance(current, bool):
+        current = 25
+    st.session_state.age = min(100, max(1, int(current) + delta))
 
 def on_theme_change():
     is_dark = st.session_state.get("theme_toggle_switch", False)
@@ -220,6 +223,7 @@ TXT = {
             "It is not intended for clinical diagnosis of autism and "
             "should never replace a professional medical evaluation."
         ),
+        "age_error": "Please enter a valid age between 1 and 100.",
     },
     "my": {
         "brand_name": "The Horizon",
@@ -273,6 +277,7 @@ TXT = {
             "ဆေးဘက်ဆိုင်ရာ tool တစ်ခုမဟုတ်ပါ။ ဆေးပညာအရ တရားဝင် ရောဂါရှာဖွေသတ်မှတ်ချက် (Clinical Diagnosis) တစ်ခုအဖြစ် အသုံးမပြုနိုင်သလို "
             "ကျွမ်းကျင်ဆရာဝန်များ၏ ဆေးဘက်ဆိုင်ရာ စစ်ဆေးအကဲဖြတ်မှုကိုလည်း အစားထိုးနိုင်မည် မဟုတ်ပါ။"
         ),
+        "age_error": "အသက် ၁ မှ ၁၀၀ အတွင်း မှန်ကန်စွာ ထည့်သွင်းပါ။",
     },
 }
 
@@ -557,6 +562,8 @@ st.markdown(
         padding: .75rem 1.2rem !important; font-size: 0.98rem !important;
     }}
 
+    .st-key-age-stepper [data-testid="InputInstructions"] {{ display: none !important; }}
+
     .h-ring {{
         width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 1.1rem;
         display: flex; align-items: center; justify-content: center;
@@ -734,17 +741,94 @@ with st.container(border=True):
     )
 
     # 1. Age
-    with st.container(key="age-stepper"):
-        c_minus, c_val, c_plus = st.columns([1, 2, 1])
-        with c_minus:
-            st.button("−", key="age_dec", type="secondary", on_click=step_age, args=(-1,))
-        with c_val:
-            st.number_input(
-                "Age", min_value=1, max_value=100, step=1,
-                label_visibility="collapsed", key="age",
-            )
-        with c_plus:
-            st.button("+", key="age_inc", type="secondary", on_click=step_age, args=(1,))
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="h-fieldlabel"><span class="badge">{BADGE[LANG][1]}</span>{t["field_age"]}</div>',
+            unsafe_allow_html=True,
+        )
+
+        init_age = st.session_state.get("age", 25)
+        if init_age is None or isinstance(init_age, bool):
+            init_age = 25
+        init_age = int(init_age)
+
+        bg_col = "#241F17" if THEME == "dark" else "#FFFFFF"
+        txt_col = "#EDE3CF" if THEME == "dark" else "#3E2609"
+        border_col = "#5E4C2E" if THEME == "dark" else "rgba(92, 56, 16, 0.2)"
+        warn_bg = "#2E2210" if THEME == "dark" else "#FFF4DD"
+        warn_border = "#8A5A1C" if THEME == "dark" else "#E3B25C"
+        warn_text = "#F3D9A6" if THEME == "dark" else "#5C3810"
+        age_err_escaped = json.dumps(t["age_error"])
+
+        age_component_html = f"""
+        <div style="font-family: 'Work Sans', 'Padauk', sans-serif; color: {txt_col};">
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button type="button" id="decBtn" style="width: 44px; height: 40px; border-radius: 8px; border: 1.5px solid {border_col}; background: {bg_col}; color: {txt_col}; font-size: 1.1rem; cursor: pointer;">−</button>
+            <input
+              type="number"
+              id="ageInput"
+              value="{init_age}"
+              step="1"
+              style="flex: 1; height: 40px; text-align: center; font-weight: 600; font-size: 1.05rem; border-radius: 8px; border: 1.5px solid {border_col}; background: {bg_col}; color: {txt_col}; outline: none;"
+            />
+            <button type="button" id="incBtn" style="width: 44px; height: 40px; border-radius: 8px; border: 1.5px solid {border_col}; background: {bg_col}; color: {txt_col}; font-size: 1.1rem; cursor: pointer;">+</button>
+          </div>
+          <div id="ageErr" style="display: none; margin-top: 8px; padding: 8px 10px; border-radius: 8px; background: {warn_bg}; border: 1.5px solid {warn_border}; color: {warn_text}; font-size: 0.85rem;"></div>
+        </div>
+
+        <script>
+          const inputEl = document.getElementById("ageInput");
+          const errEl = document.getElementById("ageErr");
+          const decBtn = document.getElementById("decBtn");
+          const incBtn = document.getElementById("incBtn");
+          const errText = {age_err_escaped};
+          errEl.textContent = errText;
+
+          function sendToStreamlit(val) {{
+            window.parent.postMessage({{
+              isStreamlitMessage: true,
+              type: "streamlit:setComponentValue",
+              value: val
+            }}, "*");
+          }}
+
+          function validateAge() {{
+            const raw = inputEl.value.trim();
+            const num = Number(raw);
+            const valid = raw !== "" && Number.isInteger(num) && num >= 1 && num <= 100;
+            errEl.style.display = valid ? "none" : "block";
+            inputEl.style.borderColor = valid ? "{border_col}" : "#D9534F";
+            sendToStreamlit(valid ? num : null);
+          }}
+
+          inputEl.addEventListener("input", validateAge);
+
+          decBtn.addEventListener("click", () => {{
+            const cur = Number.isInteger(Number(inputEl.value)) ? Number(inputEl.value) : 25;
+            inputEl.value = Math.min(100, Math.max(1, cur - 1));
+            validateAge();
+          }});
+
+          incBtn.addEventListener("click", () => {{
+            const cur = Number.isInteger(Number(inputEl.value)) ? Number(inputEl.value) : 25;
+            inputEl.value = Math.min(100, Math.max(1, cur + 1));
+            validateAge();
+          }});
+
+          validateAge();
+        </script>
+        """
+
+        comp_val = components.html(age_component_html, height=102)
+        if comp_val is not None:
+            st.session_state.age = comp_val
+
+        age_value = st.session_state.get("age")
+        age_is_valid = (
+            isinstance(age_value, int)
+            and not isinstance(age_value, bool)
+            and 1 <= age_value <= 100
+        )
 
     # 2. Gender
     with st.container(border=True):
@@ -834,6 +918,11 @@ if submit:
             err_msg.append(t["err_question_group"].format(nums=", ".join(map(str, missing_q))))
         if missing_bg:
             err_msg.append(t["err_bg_group"].format(names=", ".join(missing_bg)))
+        if not age_is_valid:
+            st.session_state.pop("screening_result", None)
+            st.warning(t["age_error"])
+        elif missing_q or missing_bg:
+            st.session_state.pop("screening_result", None)
         st.error(t["err_prefix"] + t["err_joiner"].join(err_msg) + t["err_suffix"])
     else:
         answers = [st.session_state[f"q{i}"] for i in range(1, 11)]
